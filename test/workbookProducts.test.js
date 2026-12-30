@@ -13,7 +13,7 @@ test("quotes workbook-backed cut glass", () => {
   });
 
   assert.equal(quote.ok, true);
-  assert.equal(quote.price.unitCad, 100.92);
+  assert.equal(quote.price.unitCad, 121.1);
   assert.equal(quote.sku, "GLASS-CG5MM-CUSTOM");
 });
 

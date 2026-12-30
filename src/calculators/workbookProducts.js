@@ -255,7 +255,7 @@ function calculateCutGlass(input = {}) {
   const polishedLength = (width + height) * 2;
   const edgeWorkPriceCad = polishedLength * item.edgeWorkPerInch[edgeWork];
   const priceBeforeSurchargeCad = item.psf * calculatedSquareFeet + edgeWorkPriceCad;
-const CUT_GLASS_PRICE_MULTIPLIER = 1;
+const CUT_GLASS_PRICE_MULTIPLIER = 1.2;
 const listCad = priceBeforeSurchargeCad * 1.16 * CUT_GLASS_PRICE_MULTIPLIER;
   const { widthLabel, heightLabel } = inputDimensionLabels(input);
 
