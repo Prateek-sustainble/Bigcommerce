@@ -1,5 +1,21 @@
 export const CAD_TO_USD = 0.72;
 
+// Applied once to the complete calculated price, before customer discounts.
+export const PRODUCT_PRICE_MULTIPLIERS = Object.freeze({
+  series_850: 1.08,
+  series_850_ft: 1.08,
+  series_3200: 1.08,
+  series_3200_ft: 1.08,
+  shelves: 1.1,
+  series_855: 1.1,
+  series_3205: 1.1,
+  series_3300: 1.1,
+  convex_domes: 1.06,
+  u_guard: 1.1,
+  corner_guard: 1.1,
+  kick_plates: 1.1,
+});
+
 export const CUSTOMER_DISCOUNTS = {
   Guest: {
     series_850: 1,

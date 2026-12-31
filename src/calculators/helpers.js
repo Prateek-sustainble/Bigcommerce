@@ -1,4 +1,4 @@
-import { CAD_TO_USD, CUSTOMER_DISCOUNTS } from "../data/common.js";
+import { CAD_TO_USD, CUSTOMER_DISCOUNTS, PRODUCT_PRICE_MULTIPLIERS } from "../data/common.js";
 
 export const FRACTION_OPTIONS = [
   0,
@@ -104,15 +104,31 @@ export function resolveCustomerMultiplier(customerGroup, familyKey) {
   return { group: resolvedGroup, multiplier };
 }
 
+function productPriceAdjustment(unitListCad, type) {
+  const multiplier = PRODUCT_PRICE_MULTIPLIERS[type] ?? 1;
+  const adjustedListCad = unitListCad * multiplier;
+  return {
+    multiplier,
+    adjustedListCad,
+    calculation: multiplier === 1 ? {} : {
+      priceMultiplier: multiplier,
+      listCadBeforePriceIncrease: roundCurrency(unitListCad),
+      listCadBeforeCustomerDiscount: roundCurrency(adjustedListCad),
+    },
+  };
+}
+
 export function priceBlock(unitCadBeforeCustomerDiscount, input, familyKey) {
   const quantity = quantityFromInput(input);
   const { group, multiplier } = resolveCustomerMultiplier(input.customerGroup, familyKey);
-  const unitCad = roundCurrency(unitCadBeforeCustomerDiscount * multiplier);
+  const adjustment = productPriceAdjustment(unitCadBeforeCustomerDiscount, input.type);
+  const unitCad = roundCurrency(adjustment.adjustedListCad * multiplier);
   const unitUsd = roundCurrency(unitCad * CAD_TO_USD);
   return {
     customerGroup: group,
     discountMultiplier: multiplier,
     quantity,
+    priceAdjustment: adjustment.calculation,
     price: {
       unitCad,
       unitUsd,
@@ -127,13 +143,18 @@ export function priceBlockFromCustomerPrices(customerPrices, input) {
   const quantity = quantityFromInput(input);
   const normalizedGroup = normalizeCustomerGroupName(input.customerGroup);
   const requestedGroup = normalizedGroup && customerPrices[normalizedGroup] !== undefined ? normalizedGroup : "Guest";
-  const unitCad = roundCurrency(customerPrices[requestedGroup] ?? customerPrices.Guest ?? 0);
+  const originalCustomerPrice = customerPrices[requestedGroup] ?? customerPrices.Guest ?? 0;
+  const adjustment = productPriceAdjustment(customerPrices.Guest ?? 0, input.type);
+  const unitCad = roundCurrency(originalCustomerPrice * adjustment.multiplier);
   const unitUsd = roundCurrency(unitCad * CAD_TO_USD);
   return {
     customerGroup: requestedGroup,
     discountMultiplier:
-      customerPrices.Guest && customerPrices.Guest !== 0 ? roundCurrency(unitCad / customerPrices.Guest) : 1,
+      customerPrices.Guest && customerPrices.Guest !== 0
+        ? roundCurrency(roundCurrency(originalCustomerPrice) / customerPrices.Guest)
+        : 1,
     quantity,
+    priceAdjustment: adjustment.calculation,
     price: {
       unitCad,
       unitUsd,

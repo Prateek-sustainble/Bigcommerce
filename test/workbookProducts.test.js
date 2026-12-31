@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateQuote, getCalculatorPublicConfig } from "../src/calculators/index.js";
 
+// Workbook amounts in formula comments precede the product-level price increase.
+
 test("quotes workbook-backed cut glass", () => {
   const quote = calculateQuote({
     type: "cut_glass",
@@ -47,15 +49,14 @@ test("quotes workbook fixed tables for shelves, kick plates, and series 3300", (
     heightInches: 36,
   });
 
-  assert.equal(shelf.price.unitCad, 66.75);
+  assert.equal(shelf.price.unitCad, 73.43);
   // Series 3205 at a fixed-table size: 66.75 (855 base) × 1.3 frame markup = 86.775
-  // 18GA Brushed Steel has 0% finish add, so the result is exactly the marked-up
-  // fixed price. Bug fix: previously hardcoded to "Series 855" and to 66.75.
-  assert.equal(shelf3205.price.unitCad, 86.78);
+  // 18GA Brushed Steel has 0% finish add. The 10% product increase gives 95.45.
+  assert.equal(shelf3205.price.unitCad, 95.45);
   assert.equal(shelf3205.sku, "SHELF-3205-M-N4SS-CUSTOM");
-  assert.equal(kickPlate.price.unitCad, 53.33);
+  assert.equal(kickPlate.price.unitCad, 58.67);
   assert.equal(kickPlate.sku, "KICK-18G-CUSTOM");
-  assert.equal(series3300.price.unitCad, 311.25);
+  assert.equal(series3300.price.unitCad, 342.38);
 });
 
 test("Series 3205 shelves apply the 30% frame markup on non-fixed sizes", () => {
@@ -73,7 +74,7 @@ test("Series 3205 shelves apply the 30% frame markup on non-fixed sizes", () => 
     finish: "18GA Brushed Steel",
   });
   assert.equal(quote.ok, true);
-  assert.equal(quote.price.unitCad, 117.73);
+  assert.equal(quote.price.unitCad, 129.5);
   assert.equal(quote.sku, "SHELF-3205-M-N4SS-CUSTOM");
 });
 
@@ -91,7 +92,7 @@ test("Kick Plate holes and tape are billed per Excel (top + bottom)", () => {
     holesTape: "Regular Holes",
   });
   assert.equal(regularHoles.ok, true);
-  assert.equal(regularHoles.price.unitCad, 49.79);
+  assert.equal(regularHoles.price.unitCad, 54.77);
 
   // Same size, Countersunk Holes: 6 × $0.665 = 3.99 → total 51.77
   const countersunk = calculateQuote({
@@ -103,7 +104,7 @@ test("Kick Plate holes and tape are billed per Excel (top + bottom)", () => {
     holesTape: "Countersunk Holes",
   });
   assert.equal(countersunk.ok, true);
-  assert.equal(countersunk.price.unitCad, 51.77);
+  assert.equal(countersunk.price.unitCad, 56.94);
 
   // Same size, Double Sided Tape: 32 × 2 × $0.335 = 21.44 → total 69.22
   const tape = calculateQuote({
@@ -115,7 +116,7 @@ test("Kick Plate holes and tape are billed per Excel (top + bottom)", () => {
     holesTape: "Double Sided Tape",
   });
   assert.equal(tape.ok, true);
-  assert.equal(tape.price.unitCad, 69.22);
+  assert.equal(tape.price.unitCad, 76.14);
 });
 
 test("Kick Plate 16GA finishes use fixed-price table with frame markup", () => {
@@ -131,7 +132,7 @@ test("Kick Plate 16GA finishes use fixed-price table with frame markup", () => {
     holesTape: "No Holes | No Tape",
   });
   assert.equal(quote.ok, true);
-  assert.equal(quote.price.unitCad, 60);
+  assert.equal(quote.price.unitCad, 66);
 });
 
 test("Convex & Domes catalog drops obsolete Trimline and Cold Rolled Steel SKUs", () => {
@@ -275,16 +276,16 @@ test("quotes workbook guard profiles", () => {
     guard: "18ga Brushed Steel",
   });
 
-  assert.equal(uGuard.price.unitCad, 95.15);
-  assert.equal(uGuardWithFractionInputs.price.unitCad, 119.29);
+  assert.equal(uGuard.price.unitCad, 104.67);
+  assert.equal(uGuardWithFractionInputs.price.unitCad, 131.22);
   assert.equal(uGuardWithFractionInputs.selections.wing1, 2.5);
   assert.equal(uGuardWithFractionInputs.selections.center, 4.25);
   assert.equal(uGuardWithFractionInputs.selections.wing2, 2.125);
   assert.equal(uGuardWithFractionInputs.selections.length, 72.9375);
-  assert.equal(uGuardImageExample.price.unitCad, 108.34);
+  assert.equal(uGuardImageExample.price.unitCad, 119.18);
   assert.match(uGuardImageExample.assets.primaryImageUrl, /U_GUARDS_16GA_BRUSHED_STEEL-1\.png$/);
-  assert.equal(cornerGuard.price.unitCad, 50.25);
-  assert.equal(cornerGuardWithFractionInputs.price.unitCad, 81.08);
+  assert.equal(cornerGuard.price.unitCad, 55.28);
+  assert.equal(cornerGuardWithFractionInputs.price.unitCad, 89.19);
   assert.equal(cornerGuardWithFractionInputs.selections.wing1, 2.25);
   assert.equal(cornerGuardWithFractionInputs.selections.wing2, 2.75);
   assert.equal(cornerGuardWithFractionInputs.selections.length, 72.5);
@@ -448,7 +449,7 @@ test("quotes exact SKU catalog products and hidden customer pricing", () => {
   });
 
   assert.equal(series850.ok, true);
-  assert.equal(series850.price.unitCad, 88.55);
+  assert.equal(series850.price.unitCad, 95.63);
   assert.equal(series850.sku, "M-850-24X36-5MM-SSCH-NS-S2");
 
   const series850Black = calculateQuote({
@@ -462,11 +463,11 @@ test("quotes exact SKU catalog products and hidden customer pricing", () => {
     packaging: "Standard Packaging",
   });
 
-  assert.equal(series850Black.price.unitCad, 145.48);
+  assert.equal(series850Black.price.unitCad, 157.11);
   assert.equal(series850Black.sku, "M-850-24X36-5MM-BRBL-NS-S2");
   assert.match(series850Black.assets.primaryImageUrl, /SERIES_850_PICTURE_URL_LOWER_CASE-BRUSHED-STEEL-BLACK-1\.png$/);
   assert.equal(convex.ok, true);
-  assert.equal(convex.price.unitCad, 64.05);
+  assert.equal(convex.price.unitCad, 67.89);
 });
 
 test("Series 850 uses custom dimensions except for tempered stock sizes", () => {
@@ -508,7 +509,7 @@ test("Series 850 uses custom dimensions except for tempered stock sizes", () => 
   });
 
   assert.equal(custom.ok, true);
-  assert.equal(custom.price.unitCad, 186.9);
+  assert.equal(custom.price.unitCad, 201.85);
   assert.equal(custom.sku, "M-850-CUSTOM-5MM-SSCH-NS-S2");
 
   const tempered = calculateQuote({
@@ -564,13 +565,13 @@ test("quotes Series 3200 and 3200FT against the current workbook list prices", (
   });
 
   assert.equal(flat.ok, true);
-  assert.equal(flat.price.unitCad, 219.75);
-  assert.equal(flat.price.unitUsd, 158.22);
+  assert.equal(flat.price.unitCad, 237.33);
+  assert.equal(flat.price.unitUsd, 170.88);
   assert.equal(flat.sku, "M-3200-24X36-5MM-N4SS-NS-S2");
   assert.match(flat.description, /Standard Packaging$/);
   assert.equal(fixedTilt.ok, true);
-  assert.equal(fixedTilt.price.unitCad, 346);
-  assert.equal(fixedTilt.price.unitUsd, 249.12);
+  assert.equal(fixedTilt.price.unitCad, 373.68);
+  assert.equal(fixedTilt.price.unitUsd, 269.05);
   assert.equal(fixedTilt.sku, "M-3200FT-24X36-5MM-N4SS-NS-S2");
   assert.match(fixedTilt.description, /Brushed Stainless Steel Fixed Tilt Frame No Shelf Standard Packaging$/);
 });
@@ -588,7 +589,7 @@ test("Series 3200FT applies workbook finish surcharges and fractional custom siz
   });
 
   assert.equal(stock.ok, true);
-  assert.equal(stock.price.unitCad, 484.4);
+  assert.equal(stock.price.unitCad, 523.15);
   assert.equal(stock.calculation.fixedBaseCad, 346);
   assert.equal(stock.calculation.frameSurchargeRate, 0.4);
   assert.equal(stock.calculation.frameSurchargeCad, 138.4);
@@ -611,7 +612,7 @@ test("Series 3200FT applies workbook finish surcharges and fractional custom siz
   assert.equal(custom.calculation.squareFeet, 6.5);
   assert.equal(custom.calculation.customPsfCad, 65.25);
   assert.equal(custom.calculation.customBaseCad, 424.13);
-  assert.equal(custom.price.unitCad, 424.13);
+  assert.equal(custom.price.unitCad, 458.06);
   assert.ok(custom.price.unitCad > 346);
 });
 
@@ -650,7 +651,7 @@ test("Series 3200 uses custom dimensions except for tempered stock sizes", () =>
   });
 
   assert.equal(custom.ok, true);
-  assert.equal(custom.price.unitCad, 297.6);
+  assert.equal(custom.price.unitCad, 321.41);
   assert.equal(custom.sku, "M-3200-CUSTOM-5MM-N4SS-NS-S2");
   assert.match(custom.description, /24-1\/2"x36" 5mm Standard/);
 
@@ -665,7 +666,7 @@ test("Series 3200 uses custom dimensions except for tempered stock sizes", () =>
   });
 
   assert.equal(tempered.ok, true);
-  assert.equal(tempered.price.unitCad, 421.35);
+  assert.equal(tempered.price.unitCad, 455.06);
   assert.equal(tempered.selections.width, 24);
   assert.equal(tempered.selections.height, 36);
   assert.equal(tempered.sku, "M-3200-24X36-6MMT-N4SS-NS-S2");
@@ -710,8 +711,8 @@ test("quotes Series 850 fixed tilt from the current product sheet rules", () => 
   const frameFinishing = config.fields.find((field) => field.name === "frameFinishing");
 
   assert.equal(quote.ok, true);
-  assert.equal(quote.price.unitCad, 261);
-  assert.equal(quote.price.unitUsd, 187.92);
+  assert.equal(quote.price.unitCad, 281.88);
+  assert.equal(quote.price.unitUsd, 202.95);
   assert.equal(quote.sku, "M-850FT-24X36-5MM-SSCH-NS-S2");
   assert.equal(
     quote.description,
@@ -724,7 +725,7 @@ test("quotes Series 850 fixed tilt from the current product sheet rules", () => 
     "Brushed Steel Bronze",
     "Brushed Steel Black",
   ]);
-  assert.equal(gold.price.unitCad, 300.15);
+  assert.equal(gold.price.unitCad, 324.16);
   assert.equal(gold.sku, "M-850FT-24X36-5MM-BRGO-NS-S2");
   assert.match(gold.assets.primaryImageUrl, /BRUSHED-STEEL-GOLD-1\.png$/);
   assert.deepEqual(gold.assets.gallery, [
